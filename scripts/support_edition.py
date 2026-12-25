@@ -124,6 +124,15 @@ def main() -> None:
         '  final name = "HexPOS Support";',
         "window title",
     )
+    # The small window: what happens next, and no password (there is none) or settings.
+    home = src / "flutter/lib/desktop/pages/desktop_home_page.dart"
+    once(home, re.escape("      if (!isOutgoingOnly) buildPasswordBoard(context),\n"), "", "no password row")
+    once(home, r"\),?\.marginOnly\(top: 5\),\s*buildPopupMenu\(context\)", ").marginOnly(top: 5),", "no settings menu")
+    for lang, tip in (
+        ("en", "HexPOS support can connect to this computer only after you press Accept."),
+        ("ar", "لا يستطيع دعم HexPOS الاتصال بهذا الكمبيوتر إلا بعد أن تضغط «قبول»."),
+    ):
+        once(src / f"src/lang/{lang}.rs", r'\("desk_tip", "[^"]*"\)', f'("desk_tip", "{tip}")', f"what the window says ({lang})")
     once(src / "Cargo.toml", r'ProductName\s*=\s*"[^"]*"', 'ProductName = "HexPOS Support"', "ProductName")
     once(src / "Cargo.toml", r'FileDescription\s*=\s*"[^"]*"', 'FileDescription = "HexPOS Support"', "FileDescription")
     for f, pre, post in (

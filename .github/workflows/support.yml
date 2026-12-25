@@ -217,7 +217,7 @@ jobs:
           app_id: ${{ vars.CLIENT_IDENTIFIER }}
           description: ${{ vars.CLIENT_DESCRIPTION }}
           company: ${{ vars.CLIENT_COMPANY }}
-          asset_dir: branding
+          asset_dir: branding-hexpos
           website_url: ${{ vars.WEBSITE_URL || 'https://rustdesk.com' }}
           privacy_url: ${{ vars.PRIVACY_URL || 'https://rustdesk.com/privacy' }}
           client_config: ${{ vars.CLIENT_CONFIG }}
