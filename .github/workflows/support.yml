@@ -1,11 +1,11 @@
-name: Build HexPOS Support
+name: Build HexPharma Support
 
-# The support program HexPOS starts when a shop presses "Get help":
+# The support program HexPharma starts when a shop presses "Get help":
 # scripts/support_edition.py says what makes it different. Runs when this
 # branch changes; RemoteX itself is built by build.yml and is not touched.
 on:
   push:
-    branches: [hexpos-support]
+    branches: [hexpharma-support]
 
 permissions:
   contents: write
@@ -217,13 +217,13 @@ jobs:
           app_id: ${{ vars.CLIENT_IDENTIFIER }}
           description: ${{ vars.CLIENT_DESCRIPTION }}
           company: ${{ vars.CLIENT_COMPANY }}
-          asset_dir: branding-hexpos
+          asset_dir: branding-hexpharma
           website_url: ${{ vars.WEBSITE_URL || 'https://rustdesk.com' }}
           privacy_url: ${{ vars.PRIVACY_URL || 'https://rustdesk.com/privacy' }}
           client_config: ${{ vars.CLIENT_CONFIG }}
           target: windows
 
-      - name: Turn it into HexPOS-Support
+      - name: Turn it into HexPharma-Support
         shell: bash
         env:
           HOST: ${{ secrets.RENDEZVOUS_SERVER }}
@@ -291,7 +291,7 @@ jobs:
           }
           New-Item -ItemType Directory -Force -Path "rustdesk" | Out-Null
           Copy-Item -Path "$releasePath\*" -Destination "rustdesk" -Recurse -Force
-          Rename-Item "rustdesk\rustdesk.exe" "hexpos-support.exe"
+          Rename-Item "rustdesk\rustdesk.exe" "hexpharma-support.exe"
 
       - name: Package Windows portable executable
         shell: powershell
@@ -301,9 +301,9 @@ jobs:
           cd rustdesk
 
           $portableInput = "rustdesk"
-          $portableExe = Join-Path $portableInput "hexpos-support.exe"
+          $portableExe = Join-Path $portableInput "hexpharma-support.exe"
           if (!(Test-Path $portableExe)) {
-            throw "hexpos-support.exe not found in input directory: $portableInput"
+            throw "hexpharma-support.exe not found in input directory: $portableInput"
           }
 
           Push-Location "libs\portable"
@@ -325,16 +325,16 @@ jobs:
           }
 
           New-Item -ItemType Directory -Force -Path "dist" | Out-Null
-          Copy-Item $packerExe "dist\HexPOS-Support.exe" -Force
-          (Get-FileHash "dist\HexPOS-Support.exe" -Algorithm SHA256).Hash.ToLower() | Tee-Object "dist\sha256.txt"
+          Copy-Item $packerExe "dist\HexPharma-Support.exe" -Force
+          (Get-FileHash "dist\HexPharma-Support.exe" -Algorithm SHA256).Hash.ToLower() | Tee-Object "dist\sha256.txt"
           Get-ChildItem "dist"
 
-      - name: Publish it for HexPOS
+      - name: Publish it for HexPharma
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "hexpos-support-${GITHUB_RUN_NUMBER}" rustdesk/dist/HexPOS-Support.exe rustdesk/dist/sha256.txt \
-            --prerelease --target "$GITHUB_SHA" --title "HexPOS Support ${GITHUB_RUN_NUMBER}" \
-            --notes "Support program started by HexPOS (RustDesk ${RUSTDESK_REF}, AGPL-3.0). Its source: RustDesk ${RUSTDESK_REF} plus scripts/ in this branch." \
+          gh release create "hexpharma-support-${GITHUB_RUN_NUMBER}" rustdesk/dist/HexPharma-Support.exe rustdesk/dist/sha256.txt \
+            --prerelease --target "$GITHUB_SHA" --title "HexPharma Support ${GITHUB_RUN_NUMBER}" \
+            --notes "Support program started by HexPharma (RustDesk ${RUSTDESK_REF}, AGPL-3.0). Its source: RustDesk ${RUSTDESK_REF} plus scripts/ in this branch." \
             --repo "$GITHUB_REPOSITORY"

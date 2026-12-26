@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Turns the customised RustDesk source into HexPOS-Support.
+"""Turns the customised RustDesk source into HexPharma-Support.
 
-HexPOS starts this program when a shop presses "Get help". It can only be
+HexPharma starts this program when a shop presses "Get help". It can only be
 connected TO, never connects out, and a session opens only after the person at
 the till presses Accept: there is no password of any kind. It is never
 installed, has no background service and ends when its window is closed.
@@ -19,7 +19,7 @@ import argparse
 import pathlib
 import re
 
-APP_NAME = "HexPOS-Support"
+APP_NAME = "HexPharma-Support"
 
 # Cannot be changed by anyone at the till, by a config file or remotely.
 LOCKED = {
@@ -121,7 +121,7 @@ def main() -> None:
     once(
         src / "flutter/lib/common.dart",
         r'(?<=String getWindowName\(\{WindowType\? overrideType\}\) \{\n)  final name = [^\n]*;',
-        '  final name = "HexPOS Support";',
+        '  final name = "HexPharma Support";',
         "window title",
     )
     # The small window: what happens next, and no password (there is none) or settings.
@@ -129,18 +129,18 @@ def main() -> None:
     once(home, re.escape("      if (!isOutgoingOnly) buildPasswordBoard(context),\n"), "", "no password row")
     once(home, r"\),?\.marginOnly\(top: 5\),\s*buildPopupMenu\(context\)", ").marginOnly(top: 5),", "no settings menu")
     for lang, tip in (
-        ("en", "HexPOS support can connect to this computer only after you press Accept."),
-        ("ar", "لا يستطيع دعم HexPOS الاتصال بهذا الكمبيوتر إلا بعد أن تضغط «قبول»."),
+        ("en", "HexPharma support can connect to this computer only after you press Accept."),
+        ("ar", "لا يستطيع دعم HexPharma الاتصال بهذا الكمبيوتر إلا بعد أن تضغط «قبول»."),
     ):
         once(src / f"src/lang/{lang}.rs", r'\("desk_tip", "[^"]*"\)', f'("desk_tip", "{tip}")', f"what the window says ({lang})")
-    once(src / "Cargo.toml", r'ProductName\s*=\s*"[^"]*"', 'ProductName = "HexPOS Support"', "ProductName")
-    once(src / "Cargo.toml", r'FileDescription\s*=\s*"[^"]*"', 'FileDescription = "HexPOS Support"', "FileDescription")
+    once(src / "Cargo.toml", r'ProductName\s*=\s*"[^"]*"', 'ProductName = "HexPharma Support"', "ProductName")
+    once(src / "Cargo.toml", r'FileDescription\s*=\s*"[^"]*"', 'FileDescription = "HexPharma Support"', "FileDescription")
     for f, pre, post in (
         (src / "libs/portable/Cargo.toml", "", ' = "'),
         (src / "flutter/windows/runner/Runner.rc", 'VALUE "', '", "'),
     ):
-        once(f, re.escape(pre) + "ProductName" + re.escape(post) + "RustDesk", f"{pre}ProductName{post}HexPOS Support", f"ProductName in {f.name}")
-        once(f, re.escape(pre) + "FileDescription" + re.escape(post) + "RustDesk Remote Desktop", f"{pre}FileDescription{post}HexPOS Support", f"FileDescription in {f.name}")
+        once(f, re.escape(pre) + "ProductName" + re.escape(post) + "RustDesk", f"{pre}ProductName{post}HexPharma Support", f"ProductName in {f.name}")
+        once(f, re.escape(pre) + "FileDescription" + re.escape(post) + "RustDesk Remote Desktop", f"{pre}FileDescription{post}HexPharma Support", f"FileDescription in {f.name}")
 
 
 if __name__ == "__main__":
